@@ -1,0 +1,57 @@
+---
+title: "Practice Rmarkdown"
+author: "Abdullahi Auwalu"
+date: "`r Sys.Date()`"
+output: 
+  github_document:
+    toc: TRUE
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.width = 8,
+  fig.height = 5
+)
+
+library(tidyverse)
+library(openintro)
+library(knitr)
+library(dplyr)
+```
+---
+### Individual-level LEAP results
+
+```{r LEAP-individual-result, echo=TRUE, warning=FALSE}
+LEAP %>%
+  select(participant.ID, treatment.group, overall.V60.outcome) %>%
+  slice_head(n = 5) %>% kable(
+    caption = "<small>Figure 1.1: Inidvidual level LEAP results, for five children.<small>"
+  )
+```
+---
+### Two-way summary
+```{r two-way-summary, echo=TRUE, warning=FALSE}
+LEAP %>% 
+  filter(!is.na(overall.V60.outcome)) %>%
+  count(treatment.group, overall.V60.outcome) %>%
+  pivot_wider(
+    names_from = overall.V60.outcome,
+    values_from = n,
+    values_fill = 0
+  ) %>%
+  mutate(
+    treatment.group = as.character(treatment.group),
+    sum = rowSums(pick(where(is.numeric)))
+  ) %>%
+  {
+    bind_rows(
+      .,
+      summarise(., across(where(is.numeric), sum)) %>%
+        mutate(treatment.group = "Sum")
+    )
+  }
+```

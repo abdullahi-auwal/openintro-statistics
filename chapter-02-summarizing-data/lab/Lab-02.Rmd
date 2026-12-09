@@ -1,0 +1,134 @@
+---
+title: "Lab: Intro to Data"
+author: "Abdullahi Auwalu"
+date: "`r Sys.Date()`"
+output: openintro::lab_report
+---
+
+```{r load-packages, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(openintro)
+```
+
+```{r practice-code, echo=TRUE, warning=FALSE}
+data(nycflights)
+names(nycflights)
+glimpse(nycflights)
+
+ggplot(data = nycflights, aes(x = dep_delay)) +
+  geom_histogram()
+
+ggplot(data = nycflights, aes(x = dep_delay)) + 
+  geom_histogram(binwidth = 15)
+
+ggplot(data = nycflights, aes(x = dep_delay)) +
+  geom_histogram(binwidth = 150)
+
+lax_flights <- nycflights |>
+  filter(dest == "LAX")
+ggplot(data = lax_flights, aes(x = dep_delay)) +
+  geom_histogram()
+
+lax_flights |>
+  summarize(mean_dd   = mean(dep_delay),
+            median_dd = median(dep_delay),
+            n         = n())
+
+sfo_feb_flights <- nycflights |>
+  filter(dest == "SFO", month == 2)
+
+sfo_feb_flights |>
+  group_by(origin) |>
+  summarise(median_dd = median(dep_delay), iqr_dd = IQR(dep_delay), n_flights = n())
+
+nycflights |>
+  group_by(month) |>
+  summarise(mean_dd = mean(dep_delay)) |>
+  arrange(desc(mean_dd))
+
+nycflights <- nycflights |>
+  mutate(dep_type =ifelse(dep_delay < 5, "on time", "delayed"))
+nycflights |>
+  group_by(origin) |>
+  summarise(ot_dep_rate = sum(dep_type == "on time") / n()) |>
+  arrange(desc(ot_dep_rate))
+```
+
+### Exercise 1
+
+Yes, the medium bin-width is the most detailed.
+the positive extreme has the less detail with many bins missing
+
+```{r exercise-1, echo=TRUE, warning=FALSE}
+ggplot(data = nycflights, aes(x = dep_delay)) +
+  geom_histogram()
+
+ggplot(data = nycflights, aes(x = dep_delay)) +
+  geom_histogram(binwidth = 15)
+
+ggplot(data = nycflights, aes(x = dep_delay)) +
+  geom_histogram(binwidth = 150)
+```
+
+### Exercise 2
+68 flights met the criteria - headed to SFO in February
+```{r exercise-2, echo=TRUE, warning=FALSE}
+sfo_feb_flights <- nycflights |>
+  filter(dest == "SFO", month == 2)
+glimpse(sfo_feb_flights)
+```
+
+### Exercise 3
+```{r exercise-3, echo=TRUE, warning=FALSE}
+glimpse(nycflights)
+ggplot(data = nycflights, aes(x = arr_delay)) +
+  geom_histogram()
+select(nycflights, arr_delay) |>
+  summarise(median_dd = median(arr_delay))
+```
+
+### Exercise 4
+DL & UA carrier has the most variable departure delays
+```{r exercise-4, echo=TRUE, warning=FALSE}
+sfo_feb_flights |> group_by(carrier) |>
+  summarise(median_dd = median(arr_delay), iqr_dd = IQR(arr_delay))
+```
+
+### Exercise 6
+I will choose LGA
+```{r exercise-6, echo=TRUE, warning=TRUE}
+ggplot(data = nycflights, aes(x = origin, fill = dep_type)) +
+  geom_bar()
+
+```
+
+### Exercise 7
+Mutate the data to include a new var that contain the avg speed,
+avg_speed. 
+arr_time was in minutes, so I divided it by 60
+```{r Exercise-7, echo=TRUE, warning=FALSE}
+nycflights <- mutate(nycflights, avg_speed = distance / (air_time/60))
+```
+
+### Exercise 8
+Relationship between avg_speed and distance
+```{r Exercise-8, echo=TRUE, warning=FALSE}
+ggplot(data = nycflights, aes(x = distance, y = avg_speed)) +
+  geom_point()
+```
+
+### Exercise 9
+```{r Exercise-9, echo=TRUE, warning=FALSE}
+three_carriers <- nycflights |>
+  filter(carrier %in% c("AA", "UA", "DL"))
+ggplot(three_carriers, aes(x = dep_delay, y = arr_delay, color = carrier)) +
+  geom_point(alpha = 0.4) + geom_hline(yintercept = 0, linetype = "dashed") +
+  labs(
+    title = "Arrival Delay vs. Departure Delay by Carrier",
+    x = "Departure Delay (min)",
+    y = "Arrival Delay (minutes)",
+    color = "Carrier"
+  ) + theme_minimal()
+```
+
+

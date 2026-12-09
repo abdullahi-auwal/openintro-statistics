@@ -1,0 +1,40 @@
+---
+title: "Lab: Intro to Data"
+author: "Abdullahi Auwalu"
+date: "`r Sys.Date()`"
+output: openintro::lab_report
+---
+
+```{r load-packages, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(openintro)
+```
+
+```{r practice-code, echo=TRUE, warning=FALSE}
+data(nycflights)
+names(nycflights)
+?nycflights
+glimpse(nycflights)
+
+ggplot(data = nycflights, aes(x = dep_delay)) +
+  geom_histogram()
+
+ggplot(data = nycflights, aes(x = dep_delay)) + 
+  geom_histogram(binwidth = 15)
+
+ggplot(data = nycflights, aes(x = dep_delay)) +
+  geom_histogram(binwidth = 150)
+```
+
+### Exercise 1
+
+Insert any text here.
+
+```{r code-chunk-label}
+# Insert code for Exercise 1 here
+```
+
+### Exercise 2
+
+...
+
